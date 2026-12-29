@@ -1,0 +1,17 @@
+# .NET
+**/bin/
+**/obj/
+.vs/
+*.user
+*.suo
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+**/uploads/**
+**/data/**
+**/logs/**
+.venv/
+__pycache__/
+*.db
+*.bak

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="PlantOps.Api/PlantOps.Api.csproj" />
+  <Project Path="PlantOps.Web/PlantOps.Web.csproj" />
+</Solution>
