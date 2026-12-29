@@ -38,6 +38,17 @@
 - `POST /api/questions` — formular pregunta.
 - `GET /api/conversations/{id}` — consultar historial.
 
+Las rutas implementadas utilizan nombres en español: `/api/documentos`, `/api/documentos/{id}/estado` y `/api/preguntas`. Las conversaciones se guardan, pero todavía no existe un endpoint para consultarlas ni se devuelve su identificador al cliente.
+
+## Pendientes detectados en la revisión
+
+- **Seguridad y selección de planta:** sustituir el contexto fijo `Demo` por identidad autenticada y autorización de tenant/planta; ofrecer únicamente plantas autorizadas en la interfaz. Los filtros actuales aíslan los datos según la configuración fija, pero no autentican usuarios.
+- **Historial:** exponer y presentar las conversaciones con el mismo aislamiento; permitir recuperar su identificador.
+- **Evaluación:** preparar las 15–20 preguntas documentadas, ejecutar los casos mínimos (incluida la instrucción maliciosa) y registrar métricas y limitaciones. La muestra actual no demuestra una calibración completa de la abstención.
+- **Operación:** verificar el arranque desde cero siguiendo el README, comprobar copia y restauración, y completar la captura de arquitectura y resultados. Revisar la gestión de errores de la interfaz cuando la API no está disponible.
+- **Ingesta y respuestas:** comprobar validación de contenido real del PDF, límites efectivos de fragmentación y trazabilidad de citas generadas frente a las fuentes recuperadas; conservar o descartar el PDF original conforme a una política explícita.
+- **Opcionales:** streaming; HNSW solo cuando las mediciones lo justifiquen.
+
 ## Comandos de entorno (ejemplo)
 
 ```powershell

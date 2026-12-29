@@ -26,6 +26,33 @@ Las pruebas de integración requieren Docker Desktop en ejecución. Crean un con
 dotnet test PlantOps.Tests\PlantOps.Tests.csproj
 ```
 
+## Arranque local
+
+Requisitos: .NET 10, Docker Desktop con el motor Linux activo y Ollama instalado. Desde la raíz del repositorio, copia `.env.example` a `.env` si todavía no existe y cambia la contraseña local. El script de inicialización de PostgreSQL crea `plantops_local` y la extensión `vector` al crear el volumen por primera vez.
+
+```powershell
+docker compose up -d postgres
+ollama pull qwen3:8b
+ollama pull embeddinggemma
+```
+
+Con Ollama en ejecución, abre dos terminales en `PlantOps.Local`. En la primera, configura la contraseña de PostgreSQL mediante secretos locales y arranca la API; usa los valores de usuario y contraseña de tu `.env`:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:PlantOps" "Host=localhost;Port=5432;Database=plantops_local;Username=industrial_ai;Password=<contraseña-local>" --project PlantOps.Api
+dotnet run --project PlantOps.Api --launch-profile http
+```
+
+La API aplica las migraciones al arrancar. En la segunda terminal ejecuta:
+
+```powershell
+dotnet run --project PlantOps.Web --launch-profile http
+```
+
+Abre `http://localhost:5076` y carga `samples/manual-bomba-b104-demo.pdf`. Si ya existía el volumen de PostgreSQL antes de instalar PlantOps, comprueba que la base `plantops_local` y la extensión `vector` existen: los scripts de inicialización de Docker no se repiten en un volumen existente.
+
+La aplicación usa una identidad fija de demostración configurada en la API; no hay autenticación ni selección de planta por usuario. Ejecútala solo en un entorno local de confianza.
+
 La suite comprueba el aislamiento de retrieval por tenant/planta, el listado y estado de documentos, duplicados, cargas inválidas, abstención, ranking híbrido, versionado de PDF y métricas de consulta.
 
 EmbeddingGemma requiere Ollama v0.11.10 o posterior y produce vectores de 768 dimensiones en su configuración base; la columna pgvector inicial se define como `vector(768)`. Si cambias el modelo o dimensión, debes reindexar todos los chunks; no mezclar embeddings incompatibles.
@@ -45,12 +72,12 @@ Comprueba que Ollama está escuchando en `http://localhost:11434`. El modelo de 
 ```text
 ConnectionStrings__PlantOps=Host=localhost;Port=5432;Database=plantops_local;Username=plantops;Password=<local-secret>
 Ollama__BaseUrl=http://localhost:11434
-Ollama__ChatModel=qwen3:8b
-Ollama__EmbeddingModel=embeddinggemma
-Ollama__EmbeddingDimensions=768
+Ollama__ModeloChat=qwen3:8b
+Ollama__ModeloEmbedding=embeddinggemma
+Ollama__DimensionesEmbedding=768
 Rag__TopK=5
-Rag__ChunkTargetCharacters=3000
-Rag__ChunkOverlapCharacters=350
+Rag__CaracteresObjetivoFragmento=3000
+Rag__SolapamientoCaracteres=350
 ```
 
 No incluir contraseñas reales en `appsettings.json` versionado. Usar User Secrets o variables de entorno.

@@ -24,20 +24,19 @@ public sealed class ClienteOllama : IClienteOllama
 
     public async Task<IReadOnlyList<float[]>> GenerarEmbeddingsAsync(IReadOnlyList<string> textos, CancellationToken cancellationToken)
     {
-        using var respuesta = await _http.PostAsJsonAsync(
+        using var respuesta = await EnviarAsync(
             "/api/embed",
             new SolicitudEmbedding(_configuracion.ModeloEmbedding, textos),
             cancellationToken);
 
         if (!respuesta.IsSuccessStatusCode)
         {
-            var detalle = await respuesta.Content.ReadAsStringAsync(cancellationToken);
             throw new InvalidOperationException(
-                $"Ollama respondió {(int)respuesta.StatusCode}. Comprueba el modelo {_configuracion.ModeloEmbedding}. {detalle}");
+                $"Ollama respondió {(int)respuesta.StatusCode}. Comprueba el modelo {_configuracion.ModeloEmbedding} con ollama pull {_configuracion.ModeloEmbedding}.");
         }
 
         var resultado = await respuesta.Content.ReadFromJsonAsync<RespuestaEmbedding>(cancellationToken: cancellationToken);
-        if (resultado?.Embeddings is null)
+        if (resultado?.Embeddings is null || resultado.Embeddings.Length != textos.Count)
         {
             throw new InvalidOperationException("Ollama no devolvió embeddings.");
         }
@@ -69,17 +68,32 @@ public sealed class ClienteOllama : IClienteOllama
             ],
             false);
 
-        using var respuesta = await _http.PostAsJsonAsync("/api/chat", solicitud, cancellationToken);
+        using var respuesta = await EnviarAsync("/api/chat", solicitud, cancellationToken);
         if (!respuesta.IsSuccessStatusCode)
         {
-            var detalle = await respuesta.Content.ReadAsStringAsync(cancellationToken);
             throw new InvalidOperationException(
-                $"Ollama respondió {(int)respuesta.StatusCode}. Comprueba el modelo {_configuracion.ModeloChat}. {detalle}");
+                $"Ollama respondió {(int)respuesta.StatusCode}. Comprueba el modelo {_configuracion.ModeloChat} con ollama pull {_configuracion.ModeloChat}.");
         }
 
         var resultado = await respuesta.Content.ReadFromJsonAsync<RespuestaChat>(cancellationToken: cancellationToken);
         return resultado?.Mensaje?.Contenido ?? throw new InvalidOperationException(
             "Ollama no devolvió una respuesta de chat.");
+    }
+
+    private async Task<HttpResponseMessage> EnviarAsync<T>(string ruta, T solicitud, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await _http.PostAsJsonAsync(ruta, solicitud, cancellationToken);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new InvalidOperationException("Ollama no está disponible. Comprueba que el servicio local está en ejecución.", exception);
+        }
+        catch (OperationCanceledException exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            throw new InvalidOperationException("Ollama agotó el tiempo de espera. Comprueba el servicio y vuelve a intentarlo.", exception);
+        }
     }
 
     private const string PromptSistema = """
