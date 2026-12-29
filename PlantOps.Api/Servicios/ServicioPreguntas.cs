@@ -56,7 +56,7 @@ public sealed class ServicioPreguntas : IServicioPreguntas
         };
         _contexto.Mensajes.Add(mensajeUsuario);
 
-        if (recuperados.Count == 0)
+        if (DebeAbstenerse(recuperados, _configuracion.DistanciaMaximaAbstencion))
         {
             var respuestaSinEvidencia =
                 "No encuentro información suficiente en la documentación indexada para responder con fiabilidad.";
@@ -122,6 +122,14 @@ public sealed class ServicioPreguntas : IServicioPreguntas
             respuesta,
             false,
             fuentes);
+    }
+
+    public static bool DebeAbstenerse(
+        IReadOnlyList<FragmentoRecuperado> recuperados,
+        double distanciaMaxima)
+    {
+        return recuperados.Count == 0 ||
+            recuperados[0].Distancia > distanciaMaxima;
     }
 
     private async Task<IReadOnlyList<FragmentoRecuperado>> RecuperarAsync(
