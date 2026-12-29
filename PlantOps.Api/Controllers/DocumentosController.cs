@@ -97,6 +97,8 @@ public sealed class DocumentosController : ControllerBase
                 documento.Id,
                 documento.Titulo,
                 documento.NombreArchivo,
+                documento.NumeroVersion,
+                documento.EsVersionActual,
                 Estado = documento.Estado.ToString(),
                 documento.MotivoFallo,
                 documento.FechaCreacion
@@ -118,6 +120,8 @@ public sealed class DocumentosController : ControllerBase
             .Select(documento => new
             {
                 documento.Id,
+                documento.NumeroVersion,
+                documento.EsVersionActual,
                 Estado = documento.Estado.ToString(),
                 documento.MotivoFallo
             })

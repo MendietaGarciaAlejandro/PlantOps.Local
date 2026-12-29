@@ -10,4 +10,11 @@ public sealed record FuenteRespuesta(
 public sealed record ResultadoPregunta(
     string Respuesta,
     bool EvidenciaInsuficiente,
-    IReadOnlyList<FuenteRespuesta> Fuentes);
+    IReadOnlyList<FuenteRespuesta> Fuentes,
+    MetricasPregunta Metricas);
+
+public sealed record MetricasPregunta(
+    double TiempoEmbeddingMs,
+    double TiempoRecuperacionMs,
+    double? TiempoInferenciaMs,
+    double TiempoTotalMs);

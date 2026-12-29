@@ -45,4 +45,22 @@ public sealed class ServicioPreguntasPruebas
 
         Assert.True(resultado);
     }
+
+    [Fact]
+    public void CoincidenciaTextualPermiteRespuestaAunqueLaDistanciaVectorialSupereElUmbral()
+    {
+        var fragmento = new FragmentoRecuperado(
+            Guid.NewGuid(),
+            Guid.NewGuid(),
+            "Manual B-104",
+            2,
+            "Rodamiento con vibración",
+            0.8,
+            1,
+            CoincidenciaTextual: true);
+
+        var resultado = ServicioPreguntas.DebeAbstenerse([fragmento], 0.65);
+
+        Assert.False(resultado);
+    }
 }

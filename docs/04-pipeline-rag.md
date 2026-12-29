@@ -4,13 +4,14 @@
 
 1. Validar extensión, MIME, tamaño máximo y nombre.
 2. Guardar temporalmente el PDF fuera de la carpeta pública.
-3. Calcular SHA-256 y comprobar duplicados en el mismo tenant/planta.
-4. Extraer texto por página; conservar página de origen.
-5. Normalizar espacios, guiones de salto de línea y encabezados repetidos sin alterar unidades ni valores técnicos.
-6. Crear chunks respetando párrafos y encabezados.
-7. Generar embeddings localmente.
-8. Persistir documento, chunks, vector y modelo utilizado.
-9. Marcar documento `Indexed` solo cuando todos los chunks requeridos se hayan guardado correctamente.
+3. Calcular SHA-256 y rechazar un binario ya indexado o en proceso dentro del mismo tenant/planta.
+4. Asignar una versión siguiente por nombre de archivo dentro del tenant/planta; permitir reintentar un binario cuya indexación anterior falló.
+5. Extraer texto por página; conservar página de origen.
+6. Normalizar espacios, guiones de salto de línea y encabezados repetidos sin alterar unidades ni valores técnicos.
+7. Crear chunks respetando párrafos y encabezados.
+8. Generar embeddings localmente.
+9. Persistir documento, chunks, vector y modelo utilizado.
+10. Activar la nueva versión solo cuando todos los chunks se hayan guardado; ante un fallo, mantener vigente la última versión indexada.
 
 ## 2. Chunking inicial
 
@@ -28,12 +29,13 @@ Los caracteres son una aproximación práctica para el MVP; no equivalen a un n�
 1. Validar pregunta y límite de longitud.
 2. Obtener tenant/planta desde identidad y autorización.
 3. Generar embedding de la pregunta con el mismo modelo utilizado para indexar.
-4. Buscar top-k en chunks dentro del scope autorizado.
-5. Evaluar si hay evidencia suficiente con reglas calibradas.
-6. Construir contexto con identificadores de fuente `[S1]`, `[S2]`.
-7. Enviar al modelo local pregunta y contexto.
-8. Validar respuesta y referencias; renderizar las fuentes desde el resultado de recuperación real.
-9. Guardar traza mínima.
+4. Recuperar candidatos semánticos por distancia vectorial y candidatos léxicos por búsqueda full-text en español, siempre dentro del scope autorizado.
+5. Fusionar ambas listas con Reciprocal Rank Fusion y seleccionar el top-k final.
+6. Evaluar si hay evidencia suficiente: umbral vectorial o coincidencia textual completa de los términos indexables.
+7. Construir contexto con identificadores de fuente `[S1]`, `[S2]`.
+8. Enviar al modelo local pregunta y contexto.
+9. Validar respuesta y referencias; renderizar las fuentes desde el resultado de recuperación real.
+10. Guardar traza mínima.
 
 ## 4. Respuesta y citas
 

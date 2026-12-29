@@ -115,6 +115,11 @@ namespace PlantOps.Api.Migrations
                     b.Property<Guid>("ArrendatarioId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("EsVersionActual")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
                     b.Property<string>("Estado")
                         .IsRequired()
                         .HasMaxLength(30)
@@ -134,6 +139,11 @@ namespace PlantOps.Api.Migrations
                         .HasMaxLength(300)
                         .HasColumnType("character varying(300)");
 
+                    b.Property<int>("NumeroVersion")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1);
+
                     b.Property<Guid>("PlantaId")
                         .HasColumnType("uuid");
 
@@ -151,7 +161,15 @@ namespace PlantOps.Api.Migrations
 
                     b.HasIndex("PlantaId");
 
+                    b.HasIndex("ArrendatarioId", "PlantaId", "NombreArchivo")
+                        .HasDatabaseName("IX_documentos_mantenimiento_version_actual")
+                        .HasFilter("\"EsVersionActual\" = TRUE");
+
                     b.HasIndex("ArrendatarioId", "PlantaId", "Sha256");
+
+                    b.HasIndex("ArrendatarioId", "PlantaId", "NombreArchivo", "NumeroVersion")
+                        .IsUnique()
+                        .HasDatabaseName("IX_documentos_mantenimiento_version");
 
                     b.ToTable("documentos_mantenimiento", (string)null);
                 });

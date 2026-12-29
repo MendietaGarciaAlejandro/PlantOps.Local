@@ -7,4 +7,5 @@ public sealed record FragmentoRecuperado(
     int NumeroPagina,
     string Contenido,
     double Distancia,
-    int Posicion);
+    int Posicion,
+    bool CoincidenciaTextual = false);

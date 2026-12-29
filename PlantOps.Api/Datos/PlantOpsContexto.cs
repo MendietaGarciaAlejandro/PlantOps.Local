@@ -65,10 +65,29 @@ public sealed class PlantOpsContexto : DbContext
             entidad.Property(e => e.Titulo).HasMaxLength(300).IsRequired();
             entidad.Property(e => e.NombreArchivo).HasMaxLength(300).IsRequired();
             entidad.Property(e => e.Sha256).HasMaxLength(64).IsRequired();
+            entidad.Property(e => e.NumeroVersion).HasDefaultValue(1);
+            entidad.Property(e => e.EsVersionActual).HasDefaultValue(true);
             entidad.Property(e => e.MotivoFallo).HasMaxLength(1000);
             entidad.Property(e => e.Estado).HasConversion<string>().HasMaxLength(30);
             entidad.Property(e => e.FechaCreacion).HasDefaultValueSql("CURRENT_TIMESTAMP");
             entidad.HasIndex(e => new { e.ArrendatarioId, e.PlantaId, e.Sha256 });
+            entidad.HasIndex(e => new
+                {
+                    e.ArrendatarioId,
+                    e.PlantaId,
+                    e.NombreArchivo,
+                    e.NumeroVersion
+                })
+                .HasDatabaseName("IX_documentos_mantenimiento_version")
+                .IsUnique();
+            entidad.HasIndex(e => new
+                {
+                    e.ArrendatarioId,
+                    e.PlantaId,
+                    e.NombreArchivo
+                })
+                .HasDatabaseName("IX_documentos_mantenimiento_version_actual")
+                .HasFilter("\"EsVersionActual\" = TRUE");
             entidad.HasOne(e => e.Planta)
                 .WithMany()
                 .HasForeignKey(e => e.PlantaId)

@@ -1,7 +1,7 @@
 using System.Text;
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
-using NpgsqlTypes;
+using Microsoft.Extensions.Options;
 using Pgvector;
 using PlantOps.Api.Configuracion;
 using PlantOps.Api.Datos;
@@ -15,27 +15,40 @@ public sealed class ServicioPreguntas : IServicioPreguntas
     private readonly IClienteOllama _clienteOllama;
     private readonly IProveedorContextoDemo _contextoDemo;
     private readonly ConfiguracionRag _configuracion;
+    private readonly ConfiguracionOllama _configuracionOllama;
+    private readonly ILogger<ServicioPreguntas> _logger;
 
     public ServicioPreguntas(
         PlantOpsContexto contexto,
         IClienteOllama clienteOllama,
         IProveedorContextoDemo contextoDemo,
-        Microsoft.Extensions.Options.IOptions<ConfiguracionRag> opciones)
+        IOptions<ConfiguracionRag> opciones,
+        IOptions<ConfiguracionOllama> opcionesOllama,
+        ILogger<ServicioPreguntas> logger)
     {
         _contexto = contexto;
         _clienteOllama = clienteOllama;
         _contextoDemo = contextoDemo;
         _configuracion = opciones.Value;
+        _configuracionOllama = opcionesOllama.Value;
+        _logger = logger;
     }
 
     public async Task<ResultadoPregunta> ResponderAsync(
         string pregunta,
         CancellationToken cancellationToken)
     {
+        var tiempoTotal = Stopwatch.StartNew();
+        var cronometro = Stopwatch.StartNew();
         var embeddingPregunta = await _clienteOllama.GenerarEmbeddingAsync(pregunta, cancellationToken);
+        var tiempoEmbeddingMs = cronometro.Elapsed.TotalMilliseconds;
+
+        cronometro.Restart();
         var recuperados = await RecuperarAsync(
+            pregunta,
             new Vector(embeddingPregunta),
             cancellationToken);
+        var tiempoRecuperacionMs = cronometro.Elapsed.TotalMilliseconds;
 
         var conversacion = new Conversacion
         {
@@ -72,17 +85,27 @@ public sealed class ServicioPreguntas : IServicioPreguntas
             _contexto.Mensajes.Add(mensajeRespuesta);
             await _contexto.SaveChangesAsync(cancellationToken);
 
+            var metricasSinEvidencia = new MetricasPregunta(
+                tiempoEmbeddingMs,
+                tiempoRecuperacionMs,
+                null,
+                tiempoTotal.Elapsed.TotalMilliseconds);
+            RegistrarMetricas(metricasSinEvidencia, recuperados.Count, true);
+
             return new ResultadoPregunta(
                 respuestaSinEvidencia,
                 true,
-                []);
+                [],
+                metricasSinEvidencia);
         }
 
         var contextoDocumental = ConstruirContexto(recuperados);
+        cronometro.Restart();
         var respuesta = await _clienteOllama.GenerarRespuestaAsync(
             pregunta,
             contextoDocumental,
             cancellationToken);
+        var tiempoInferenciaMs = cronometro.Elapsed.TotalMilliseconds;
 
         var mensajeRespuestaFinal = new MensajeConversacion
         {
@@ -118,10 +141,18 @@ public sealed class ServicioPreguntas : IServicioPreguntas
                 recuperado.FragmentoId))
             .ToList();
 
+        var metricas = new MetricasPregunta(
+            tiempoEmbeddingMs,
+            tiempoRecuperacionMs,
+            tiempoInferenciaMs,
+            tiempoTotal.Elapsed.TotalMilliseconds);
+        RegistrarMetricas(metricas, recuperados.Count, false);
+
         return new ResultadoPregunta(
             respuesta,
             false,
-            fuentes);
+            fuentes,
+            metricas);
     }
 
     public static bool DebeAbstenerse(
@@ -129,10 +160,12 @@ public sealed class ServicioPreguntas : IServicioPreguntas
         double distanciaMaxima)
     {
         return recuperados.Count == 0 ||
-            recuperados[0].Distancia > distanciaMaxima;
+            !recuperados.Any(fragmento =>
+                fragmento.Distancia <= distanciaMaxima || fragmento.CoincidenciaTextual);
     }
 
     private async Task<IReadOnlyList<FragmentoRecuperado>> RecuperarAsync(
+        string pregunta,
         Vector embeddingConsulta,
         CancellationToken cancellationToken)
     {
@@ -140,20 +173,88 @@ public sealed class ServicioPreguntas : IServicioPreguntas
 
         await using var comando = _contexto.Database.GetDbConnection().CreateCommand();
         comando.CommandText = """
+            WITH consulta_textual AS (
+                SELECT plainto_tsquery('spanish', @consulta_textual) AS consulta
+            ),
+            vectoriales AS (
+                SELECT c."Id",
+                       ROW_NUMBER() OVER (
+                           ORDER BY c."Embedding" <=> @consulta_embedding, c."Id") AS posicion
+                FROM fragmentos_documento c
+                JOIN documentos_mantenimiento d ON d."Id" = c."DocumentoId"
+                WHERE c."ArrendatarioId" = @arrendatario_id
+                  AND c."PlantaId" = @planta_id
+                  AND d."Estado" = 'Indexado'
+                  AND d."EsVersionActual" = TRUE
+                ORDER BY c."Embedding" <=> @consulta_embedding, c."Id"
+                LIMIT @top_k
+            ),
+            textuales AS (
+                SELECT c."Id",
+                       ROW_NUMBER() OVER (
+                           ORDER BY ts_rank_cd(
+                               to_tsvector('spanish', c."Contenido"),
+                               consulta_textual.consulta) DESC,
+                               c."Id") AS posicion
+                FROM fragmentos_documento c
+                JOIN documentos_mantenimiento d ON d."Id" = c."DocumentoId"
+                CROSS JOIN consulta_textual
+                WHERE c."ArrendatarioId" = @arrendatario_id
+                  AND c."PlantaId" = @planta_id
+                  AND d."Estado" = 'Indexado'
+                  AND d."EsVersionActual" = TRUE
+                  AND to_tsvector('spanish', c."Contenido") @@ consulta_textual.consulta
+                ORDER BY ts_rank_cd(
+                    to_tsvector('spanish', c."Contenido"),
+                    consulta_textual.consulta) DESC,
+                    c."Id"
+                LIMIT @top_k
+            ),
+            candidatos AS (
+                SELECT candidatos."Id",
+                       MIN(candidatos.distancia) AS distancia,
+                       MIN(candidatos.posicion_vectorial) AS posicion_vectorial,
+                       MIN(candidatos.posicion_textual) AS posicion_textual,
+                       BOOL_OR(candidatos.posicion_textual IS NOT NULL) AS coincidencia_textual
+                FROM (
+                    SELECT vectoriales."Id",
+                           c."Embedding" <=> @consulta_embedding AS distancia,
+                           vectoriales.posicion AS posicion_vectorial,
+                           NULL::bigint AS posicion_textual
+                    FROM vectoriales
+                    JOIN fragmentos_documento c ON c."Id" = vectoriales."Id"
+                    UNION ALL
+                    SELECT textuales."Id",
+                           c."Embedding" <=> @consulta_embedding AS distancia,
+                           NULL::bigint AS posicion_vectorial,
+                           textuales.posicion AS posicion_textual
+                    FROM textuales
+                    JOIN fragmentos_documento c ON c."Id" = textuales."Id"
+                ) candidatos
+                GROUP BY candidatos."Id"
+            )
             SELECT c."Id",
                    c."DocumentoId",
                    d."Titulo",
                    c."NumeroPagina",
                    c."Contenido",
-                   c."Embedding" <=> @consulta_embedding AS cosine_distance
-            FROM fragmentos_documento c
+                   candidatos.distancia,
+                   candidatos.coincidencia_textual
+            FROM candidatos
+            JOIN fragmentos_documento c ON c."Id" = candidatos."Id"
             JOIN documentos_mantenimiento d ON d."Id" = c."DocumentoId"
-            WHERE c."ArrendatarioId" = @arrendatario_id
-              AND c."PlantaId" = @planta_id
-              AND d."Estado" = 'Indexado'
-            ORDER BY c."Embedding" <=> @consulta_embedding
+            ORDER BY
+                COALESCE(1.0 / (60 + candidatos.posicion_vectorial), 0) +
+                COALESCE(1.0 / (60 + candidatos.posicion_textual), 0) DESC,
+                candidatos.distancia,
+                c."Id"
             LIMIT @top_k
             """;
+
+        var parametroTexto = comando.CreateParameter();
+        parametroTexto.ParameterName = "@consulta_textual";
+        parametroTexto.Value = pregunta;
+        comando.Parameters.Add(parametroTexto);
 
         var parametroEmbedding = comando.CreateParameter();
         parametroEmbedding.ParameterName = "@consulta_embedding";
@@ -188,7 +289,8 @@ public sealed class ServicioPreguntas : IServicioPreguntas
                 lector.GetInt32(3),
                 lector.GetString(4),
                 lector.GetDouble(5),
-                posicion));
+                posicion,
+                lector.GetBoolean(6)));
         }
 
         return resultados;
@@ -207,5 +309,28 @@ public sealed class ServicioPreguntas : IServicioPreguntas
         }
 
         return contexto.ToString();
+    }
+
+    private void RegistrarMetricas(
+        MetricasPregunta metricas,
+        int cantidadFragmentos,
+        bool evidenciaInsuficiente)
+    {
+        _logger.LogInformation(
+            "Consulta RAG {TraceId}: TenantId={ArrendatarioId}, PlantaId={PlantaId}, Fragmentos={CantidadFragmentos}, " +
+            "Abstencion={EvidenciaInsuficiente}, ModeloEmbedding={ModeloEmbedding}, ModeloChat={ModeloChat}, " +
+            "EmbeddingMs={TiempoEmbeddingMs}, RecuperacionMs={TiempoRecuperacionMs}, " +
+            "InferenciaMs={TiempoInferenciaMs}, TotalMs={TiempoTotalMs}",
+            Activity.Current?.TraceId.ToString(),
+            _contextoDemo.ArrendatarioId,
+            _contextoDemo.PlantaId,
+            cantidadFragmentos,
+            evidenciaInsuficiente,
+            _configuracionOllama.ModeloEmbedding,
+            _configuracionOllama.ModeloChat,
+            metricas.TiempoEmbeddingMs,
+            metricas.TiempoRecuperacionMs,
+            metricas.TiempoInferenciaMs,
+            metricas.TiempoTotalMs);
     }
 }

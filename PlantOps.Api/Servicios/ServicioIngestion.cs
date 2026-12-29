@@ -1,6 +1,8 @@
 using System.Security.Cryptography;
 using System.Text;
+using System.Diagnostics;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using Pgvector;
 using PlantOps.Api.Configuracion;
 using PlantOps.Api.Datos;
@@ -15,19 +17,22 @@ public sealed class ServicioIngestion : IServicioIngestion
     private readonly IClienteOllama _clienteOllama;
     private readonly IProveedorContextoDemo _contextoDemo;
     private readonly ConfiguracionRag _configuracion;
+    private readonly ConfiguracionOllama _configuracionOllama;
     private readonly ILogger<ServicioIngestion> _logger;
 
     public ServicioIngestion(
         PlantOpsContexto contexto,
         IClienteOllama clienteOllama,
         IProveedorContextoDemo contextoDemo,
-        Microsoft.Extensions.Options.IOptions<ConfiguracionRag> opciones,
+        IOptions<ConfiguracionRag> opciones,
+        IOptions<ConfiguracionOllama> opcionesOllama,
         ILogger<ServicioIngestion> logger)
     {
         _contexto = contexto;
         _clienteOllama = clienteOllama;
         _contextoDemo = contextoDemo;
         _configuracion = opciones.Value;
+        _configuracionOllama = opcionesOllama.Value;
         _logger = logger;
     }
 
@@ -42,33 +47,53 @@ public sealed class ServicioIngestion : IServicioIngestion
         var bytes = memoria.ToArray();
 
         var sha256 = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
-        var duplicado = await _contexto.Documentos
-            .AsNoTracking()
-            .SingleOrDefaultAsync(documento =>
-                documento.ArrendatarioId == _contextoDemo.ArrendatarioId &&
-                documento.PlantaId == _contextoDemo.PlantaId &&
-                documento.Sha256 == sha256,
-                cancellationToken);
-
-        if (duplicado is not null)
+        var nombreArchivoSeguro = Path.GetFileName(nombreArchivo);
+        DocumentoMantenimiento documento;
+        await using (var transaccion = await _contexto.Database.BeginTransactionAsync(cancellationToken))
         {
-            throw new InvalidOperationException($"El PDF ya está indexado como documento {duplicado.Id}.");
+            await BloquearVersionesAsync(cancellationToken);
+
+            var duplicado = await _contexto.Documentos
+                .AsNoTracking()
+                .SingleOrDefaultAsync(documentoExistente =>
+                    documentoExistente.ArrendatarioId == _contextoDemo.ArrendatarioId &&
+                    documentoExistente.PlantaId == _contextoDemo.PlantaId &&
+                    documentoExistente.Sha256 == sha256 &&
+                    documentoExistente.Estado != EstadoDocumento.Fallido,
+                    cancellationToken);
+
+            if (duplicado is not null)
+            {
+                throw new InvalidOperationException(
+                    $"El PDF ya está indexado o en proceso como documento {duplicado.Id}.");
+            }
+
+            var ultimaVersion = await _contexto.Documentos
+                .Where(documentoExistente =>
+                    documentoExistente.ArrendatarioId == _contextoDemo.ArrendatarioId &&
+                    documentoExistente.PlantaId == _contextoDemo.PlantaId &&
+                    documentoExistente.NombreArchivo == nombreArchivoSeguro)
+                .Select(documentoExistente => (int?)documentoExistente.NumeroVersion)
+                .MaxAsync(cancellationToken) ?? 0;
+
+            documento = new DocumentoMantenimiento
+            {
+                Id = Guid.NewGuid(),
+                ArrendatarioId = _contextoDemo.ArrendatarioId,
+                PlantaId = _contextoDemo.PlantaId,
+                Titulo = Path.GetFileNameWithoutExtension(nombreArchivoSeguro),
+                NombreArchivo = nombreArchivoSeguro,
+                Sha256 = sha256,
+                NumeroVersion = ultimaVersion + 1,
+                EsVersionActual = false,
+                Estado = EstadoDocumento.Pendiente,
+                FechaCreacion = DateTimeOffset.UtcNow
+            };
+
+            _contexto.Documentos.Add(documento);
+            await _contexto.SaveChangesAsync(cancellationToken);
+            await transaccion.CommitAsync(cancellationToken);
         }
-
-        var documento = new DocumentoMantenimiento
-        {
-            Id = Guid.NewGuid(),
-            ArrendatarioId = _contextoDemo.ArrendatarioId,
-            PlantaId = _contextoDemo.PlantaId,
-            Titulo = Path.GetFileNameWithoutExtension(nombreArchivo),
-            NombreArchivo = Path.GetFileName(nombreArchivo),
-            Sha256 = sha256,
-            Estado = EstadoDocumento.Pendiente,
-            FechaCreacion = DateTimeOffset.UtcNow
-        };
-
-        _contexto.Documentos.Add(documento);
-        await _contexto.SaveChangesAsync(cancellationToken);
 
         documento.Estado = EstadoDocumento.Procesando;
         await _contexto.SaveChangesAsync(cancellationToken);
@@ -88,11 +113,14 @@ public sealed class ServicioIngestion : IServicioIngestion
             }
 
             var textos = fragmentos.Select(fragmento => fragmento.Texto).ToArray();
+            var cronometroEmbedding = Stopwatch.StartNew();
             var embeddings = await _clienteOllama.GenerarEmbeddingsAsync(textos, cancellationToken);
+            var tiempoEmbeddingMs = cronometroEmbedding.Elapsed.TotalMilliseconds;
 
+            var fragmentosDocumento = new List<FragmentoDocumento>(fragmentos.Count);
             for (var indice = 0; indice < fragmentos.Count; indice++)
             {
-                _contexto.Fragmentos.Add(new FragmentoDocumento
+                fragmentosDocumento.Add(new FragmentoDocumento
                 {
                     Id = Guid.NewGuid(),
                     ArrendatarioId = documento.ArrendatarioId,
@@ -102,21 +130,47 @@ public sealed class ServicioIngestion : IServicioIngestion
                     IndiceFragmento = indice,
                     Contenido = fragmentos[indice].Texto,
                     Embedding = new Vector(embeddings[indice]),
-                    ModeloEmbedding = "embeddinggemma",
+                    ModeloEmbedding = _configuracionOllama.ModeloEmbedding,
                     FechaCreacion = DateTimeOffset.UtcNow
                 });
             }
 
-            documento.Estado = EstadoDocumento.Indexado;
-            await _contexto.SaveChangesAsync(cancellationToken);
+            await using (var transaccion = await _contexto.Database.BeginTransactionAsync(cancellationToken))
+            {
+                await BloquearVersionesAsync(cancellationToken);
+                await _contexto.Database.ExecuteSqlInterpolatedAsync(
+                    $"""
+                     UPDATE documentos_mantenimiento
+                     SET "EsVersionActual" = FALSE
+                     WHERE "ArrendatarioId" = {documento.ArrendatarioId}
+                       AND "PlantaId" = {documento.PlantaId}
+                       AND "NombreArchivo" = {documento.NombreArchivo}
+                       AND "EsVersionActual" = TRUE
+                       AND "Id" <> {documento.Id}
+                     """,
+                    cancellationToken);
+
+                documento.EsVersionActual = true;
+                documento.Estado = EstadoDocumento.Indexado;
+                _contexto.Fragmentos.AddRange(fragmentosDocumento);
+                await _contexto.SaveChangesAsync(cancellationToken);
+                await transaccion.CommitAsync(cancellationToken);
+            }
 
             _logger.LogInformation(
-                "Documento {DocumentoId} indexado con {NumeroFragmentos} fragmentos",
+                "Documento {DocumentoId}, versión {NumeroVersion}, indexado con {NumeroFragmentos} fragmentos. " +
+                "TenantId={ArrendatarioId}, PlantaId={PlantaId}, ModeloEmbedding={ModeloEmbedding}, EmbeddingMs={TiempoEmbeddingMs}",
                 documento.Id,
-                fragmentos.Count);
+                documento.NumeroVersion,
+                fragmentos.Count,
+                documento.ArrendatarioId,
+                documento.PlantaId,
+                _configuracionOllama.ModeloEmbedding,
+                tiempoEmbeddingMs);
 
             return new ResultadoIngestion(
                 documento.Id,
+                documento.NumeroVersion,
                 EstadoDocumento.Indexado,
                 paginas.Count,
                 fragmentos.Count,
@@ -124,14 +178,18 @@ public sealed class ServicioIngestion : IServicioIngestion
         }
         catch (OperationCanceledException)
         {
+            DesvincularFragmentosPendientes(documento.Id);
             documento.Estado = EstadoDocumento.Fallido;
+            documento.EsVersionActual = false;
             documento.MotivoFallo = "Operación cancelada";
             await _contexto.SaveChangesAsync(CancellationToken.None);
             throw;
         }
         catch (Exception exception)
         {
+            DesvincularFragmentosPendientes(documento.Id);
             documento.Estado = EstadoDocumento.Fallido;
+            documento.EsVersionActual = false;
             documento.MotivoFallo = exception.Message.Contains("NoExtractableText", StringComparison.Ordinal)
                 ? "NoExtractableText"
                 : "Error de indexación";
@@ -140,6 +198,29 @@ public sealed class ServicioIngestion : IServicioIngestion
             _logger.LogError(exception, "No se pudo indexar el documento {DocumentoId}", documento.Id);
             throw;
         }
+    }
+
+    private void DesvincularFragmentosPendientes(Guid documentoId)
+    {
+        var pendientes = _contexto.ChangeTracker
+            .Entries<FragmentoDocumento>()
+            .Where(entrada =>
+                entrada.Entity.DocumentoId == documentoId &&
+                entrada.State == EntityState.Added)
+            .ToList();
+
+        foreach (var entrada in pendientes)
+        {
+            entrada.State = EntityState.Detached;
+        }
+    }
+
+    private async Task BloquearVersionesAsync(CancellationToken cancellationToken)
+    {
+        var claveBloqueo = $"{_contextoDemo.ArrendatarioId:N}:{_contextoDemo.PlantaId:N}";
+        await _contexto.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({claveBloqueo}, 0))",
+            cancellationToken);
     }
 
     private IReadOnlyList<(int Pagina, string Texto)> ExtraerPaginas(byte[] bytes)

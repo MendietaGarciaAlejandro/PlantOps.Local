@@ -7,7 +7,7 @@
 | Tenant | Id, Name, CreatedAt | Empresa ficticia |
 | Plant | Id, TenantId, Code, Name | Planta del tenant |
 | Asset | Id, TenantId, PlantId, Code, Name, AssetType | Equipo industrial |
-| MaintenanceDocument | Id, TenantId, PlantId, Title, FileName, Sha256, Status, CreatedAt | Manual/procedimiento cargado |
+| MaintenanceDocument | Id, TenantId, PlantId, Title, FileName, Sha256, Version, IsCurrent, Status, CreatedAt | Manual/procedimiento cargado y sus versiones |
 | DocumentChunk | Id, TenantId, PlantId, DocumentId, PageNumber, ChunkIndex, Content, Embedding, EmbeddingModel | Fragmento indexado |
 | Conversation | Id, TenantId, PlantId, CreatedAt | Conversación |
 | ConversationMessage | Id, ConversationId, Role, Content, CreatedAt | Pregunta/respuesta |
@@ -19,6 +19,7 @@
 - Plant 1:N Asset.
 - Tenant/Plant 1:N MaintenanceDocument.
 - MaintenanceDocument 1:N DocumentChunk.
+- Las versiones de un documento se agrupan por tenant, planta y nombre de archivo; solo una versión indexada queda vigente.
 - Conversation 1:N ConversationMessage.
 - ConversationMessage 1:N RetrievalTrace.
 
@@ -67,6 +68,7 @@ El tenant y la planta deben derivarse del contexto autenticado del servidor. La 
 
 - `vector(768)` corresponde al embedding base de EmbeddingGemma. Si se configura otra dimensión, cambiar migración y regenerar embeddings.
 - Registrar `embedding_model` para poder detectar incompatibilidades.
-- Al reemplazar un documento, crear una versión nueva o reindexar de forma transaccional; no mezclar chunks antiguos y nuevos.
+- Al subir contenido distinto con el mismo nombre, crear una versión nueva y conservar la anterior. La nueva solo pasa a vigente tras indexarse completamente; si falla, la versión anterior permanece vigente.
+- El retrieval solo consulta chunks de versiones vigentes.
 - El hash SHA-256 permite detectar duplicados binarios, no documentos semánticamente equivalentes.
 - La búsqueda exacta es adecuada para el tamaño inicial. Considerar HNSW más adelante y volver a medir recall.

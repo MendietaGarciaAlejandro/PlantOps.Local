@@ -18,7 +18,7 @@
 </section>
 
 <section class="mb-4">
-    <h2>Documentos indexados</h2>
+    <h2>Documentos y versiones</h2>
     @if (Documentos is null)
     {
         <p>Cargando...</p>
@@ -34,7 +34,11 @@
             {
                 <li>
                     <strong>@documento.NombreArchivo</strong> —
-                    @documento.Estado
+                    v@documento.NumeroVersion · @documento.Estado
+                    @if (documento.EsVersionActual)
+                    {
+                        <span>(vigente)</span>
+                    }
                     @if (!string.IsNullOrWhiteSpace(documento.MotivoFallo))
                     {
                         <span>: @documento.MotivoFallo</span>
@@ -72,6 +76,16 @@
             <h3>Respuesta</h3>
             <p>@Respuesta</p>
 
+            @if (Metricas is not null)
+            {
+                <p class="text-muted">
+                    Embedding: @Metricas.TiempoEmbeddingMs.ToString("F0") ms ·
+                    recuperación: @Metricas.TiempoRecuperacionMs.ToString("F0") ms ·
+                    inferencia: @(Metricas.TiempoInferenciaMs?.ToString("F0") ?? "no ejecutada") ms ·
+                    total: @Metricas.TiempoTotalMs.ToString("F0") ms
+                </p>
+            }
+
             @if (Fuentes.Count > 0)
             {
                 <h4>Fuentes</h4>
@@ -95,6 +109,7 @@
     private string Pregunta = string.Empty;
     private string? Respuesta;
     private string? MensajeCarga;
+    private MetricasVista? Metricas;
     private bool Consultando;
     private readonly List<FuenteVista> Fuentes = new();
 
@@ -137,6 +152,7 @@
 
         Consultando = true;
         Respuesta = null;
+        Metricas = null;
         Fuentes.Clear();
 
         try
@@ -155,6 +171,7 @@
             if (resultado is not null)
             {
                 Respuesta = resultado.Respuesta;
+                Metricas = resultado.Metricas;
                 Fuentes.AddRange(resultado.Fuentes);
             }
         }
@@ -174,6 +191,8 @@
         Guid Id,
         string Titulo,
         string NombreArchivo,
+        int NumeroVersion,
+        bool EsVersionActual,
         string Estado,
         string? MotivoFallo,
         DateTimeOffset FechaCreacion);
@@ -183,7 +202,14 @@
     private sealed record ResultadoPreguntaVista(
         string Respuesta,
         bool EvidenciaInsuficiente,
-        List<FuenteVista> Fuentes);
+        List<FuenteVista> Fuentes,
+        MetricasVista Metricas);
+
+    private sealed record MetricasVista(
+        double TiempoEmbeddingMs,
+        double TiempoRecuperacionMs,
+        double? TiempoInferenciaMs,
+        double TiempoTotalMs);
 
     private sealed record FuenteVista(
         string FuenteId,

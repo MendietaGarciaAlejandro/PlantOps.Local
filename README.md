@@ -18,6 +18,16 @@ Un usuario autorizado selecciona una planta, formula una pregunta y recibe una r
 - Extracción de PDF con una librería .NET como PdfPig; conservar número de página.
 - xUnit para pruebas.
 
+## Pruebas
+
+Las pruebas de integración requieren Docker Desktop en ejecución. Crean un contenedor PostgreSQL + pgvector aislado y desechable; no usan la base de datos de desarrollo.
+
+```powershell
+dotnet test PlantOps.Tests\PlantOps.Tests.csproj
+```
+
+La suite comprueba el aislamiento de retrieval por tenant/planta, el listado y estado de documentos, duplicados, cargas inválidas, abstención, ranking híbrido, versionado de PDF y métricas de consulta.
+
 EmbeddingGemma requiere Ollama v0.11.10 o posterior y produce vectores de 768 dimensiones en su configuración base; la columna pgvector inicial se define como `vector(768)`. Si cambias el modelo o dimensión, debes reindexar todos los chunks; no mezclar embeddings incompatibles.
 
 ## Arranque de modelos (ejemplo)
