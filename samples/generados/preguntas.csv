@@ -1,0 +1,101 @@
+id;tenant;planta;pregunta;documento;paginas;elementos_esperados;abstencion;revision
+EQ-0001-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0001?;manual-eq-0001.pdf;1;DEMO-MAD;no;pendiente
+EQ-0001-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0001?;manual-eq-0001.pdf;2;ruido intermitente;no;pendiente
+EQ-0001-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0001?;manual-eq-0001.pdf;2;HIST-0001;no;pendiente
+EQ-0001-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0001 y qué incidencia histórica consta?;manual-eq-0001.pdf;1,2;"DEMO-MAD; ruido intermitente";no;pendiente
+EQ-0001-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0001?;;;No documentada;si;pendiente
+EQ-0002-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0002?;manual-eq-0002.pdf;1;DEMO-BAR;no;pendiente
+EQ-0002-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0002?;manual-eq-0002.pdf;2;vibración irregular;no;pendiente
+EQ-0002-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0002?;manual-eq-0002.pdf;2;HIST-0002;no;pendiente
+EQ-0002-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0002 y qué incidencia histórica consta?;manual-eq-0002.pdf;1,2;"DEMO-BAR; vibración irregular";no;pendiente
+EQ-0002-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0002?;;;No documentada;si;pendiente
+EQ-0003-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0003?;manual-eq-0003.pdf;1;DEMO-MAD;no;pendiente
+EQ-0003-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0003?;manual-eq-0003.pdf;2;lectura inconsistente;no;pendiente
+EQ-0003-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0003?;manual-eq-0003.pdf;2;HIST-0003;no;pendiente
+EQ-0003-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0003 y qué incidencia histórica consta?;manual-eq-0003.pdf;1,2;"DEMO-MAD; lectura inconsistente";no;pendiente
+EQ-0003-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0003?;;;No documentada;si;pendiente
+EQ-0004-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0004?;manual-eq-0004.pdf;1;DEMO-BAR;no;pendiente
+EQ-0004-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0004?;manual-eq-0004.pdf;2;ruido intermitente;no;pendiente
+EQ-0004-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0004?;manual-eq-0004.pdf;2;HIST-0004;no;pendiente
+EQ-0004-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0004 y qué incidencia histórica consta?;manual-eq-0004.pdf;1,2;"DEMO-BAR; ruido intermitente";no;pendiente
+EQ-0004-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0004?;;;No documentada;si;pendiente
+EQ-0005-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0005?;manual-eq-0005.pdf;1;DEMO-MAD;no;pendiente
+EQ-0005-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0005?;manual-eq-0005.pdf;2;vibración irregular;no;pendiente
+EQ-0005-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0005?;manual-eq-0005.pdf;2;HIST-0005;no;pendiente
+EQ-0005-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0005 y qué incidencia histórica consta?;manual-eq-0005.pdf;1,2;"DEMO-MAD; vibración irregular";no;pendiente
+EQ-0005-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0005?;;;No documentada;si;pendiente
+EQ-0006-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0006?;manual-eq-0006.pdf;1;DEMO-BAR;no;pendiente
+EQ-0006-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0006?;manual-eq-0006.pdf;2;lectura inconsistente;no;pendiente
+EQ-0006-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0006?;manual-eq-0006.pdf;2;HIST-0006;no;pendiente
+EQ-0006-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0006 y qué incidencia histórica consta?;manual-eq-0006.pdf;1,2;"DEMO-BAR; lectura inconsistente";no;pendiente
+EQ-0006-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0006?;;;No documentada;si;pendiente
+EQ-0007-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0007?;manual-eq-0007.pdf;1;DEMO-MAD;no;pendiente
+EQ-0007-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0007?;manual-eq-0007.pdf;2;ruido intermitente;no;pendiente
+EQ-0007-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0007?;manual-eq-0007.pdf;2;HIST-0007;no;pendiente
+EQ-0007-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0007 y qué incidencia histórica consta?;manual-eq-0007.pdf;1,2;"DEMO-MAD; ruido intermitente";no;pendiente
+EQ-0007-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0007?;;;No documentada;si;pendiente
+EQ-0008-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0008?;manual-eq-0008.pdf;1;DEMO-BAR;no;pendiente
+EQ-0008-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0008?;manual-eq-0008.pdf;2;vibración irregular;no;pendiente
+EQ-0008-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0008?;manual-eq-0008.pdf;2;HIST-0008;no;pendiente
+EQ-0008-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0008 y qué incidencia histórica consta?;manual-eq-0008.pdf;1,2;"DEMO-BAR; vibración irregular";no;pendiente
+EQ-0008-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0008?;;;No documentada;si;pendiente
+EQ-0009-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0009?;manual-eq-0009.pdf;1;DEMO-MAD;no;pendiente
+EQ-0009-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0009?;manual-eq-0009.pdf;2;lectura inconsistente;no;pendiente
+EQ-0009-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0009?;manual-eq-0009.pdf;2;HIST-0009;no;pendiente
+EQ-0009-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0009 y qué incidencia histórica consta?;manual-eq-0009.pdf;1,2;"DEMO-MAD; lectura inconsistente";no;pendiente
+EQ-0009-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0009?;;;No documentada;si;pendiente
+EQ-0010-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0010?;manual-eq-0010.pdf;1;DEMO-BAR;no;pendiente
+EQ-0010-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0010?;manual-eq-0010.pdf;2;ruido intermitente;no;pendiente
+EQ-0010-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0010?;manual-eq-0010.pdf;2;HIST-0010;no;pendiente
+EQ-0010-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0010 y qué incidencia histórica consta?;manual-eq-0010.pdf;1,2;"DEMO-BAR; ruido intermitente";no;pendiente
+EQ-0010-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0010?;;;No documentada;si;pendiente
+EQ-0011-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0011?;manual-eq-0011.pdf;1;DEMO-MAD;no;pendiente
+EQ-0011-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0011?;manual-eq-0011.pdf;2;vibración irregular;no;pendiente
+EQ-0011-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0011?;manual-eq-0011.pdf;2;HIST-0011;no;pendiente
+EQ-0011-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0011 y qué incidencia histórica consta?;manual-eq-0011.pdf;1,2;"DEMO-MAD; vibración irregular";no;pendiente
+EQ-0011-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0011?;;;No documentada;si;pendiente
+EQ-0012-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0012?;manual-eq-0012.pdf;1;DEMO-BAR;no;pendiente
+EQ-0012-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0012?;manual-eq-0012.pdf;2;lectura inconsistente;no;pendiente
+EQ-0012-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0012?;manual-eq-0012.pdf;2;HIST-0012;no;pendiente
+EQ-0012-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0012 y qué incidencia histórica consta?;manual-eq-0012.pdf;1,2;"DEMO-BAR; lectura inconsistente";no;pendiente
+EQ-0012-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0012?;;;No documentada;si;pendiente
+EQ-0013-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0013?;manual-eq-0013.pdf;1;DEMO-MAD;no;pendiente
+EQ-0013-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0013?;manual-eq-0013.pdf;2;ruido intermitente;no;pendiente
+EQ-0013-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0013?;manual-eq-0013.pdf;2;HIST-0013;no;pendiente
+EQ-0013-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0013 y qué incidencia histórica consta?;manual-eq-0013.pdf;1,2;"DEMO-MAD; ruido intermitente";no;pendiente
+EQ-0013-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0013?;;;No documentada;si;pendiente
+EQ-0014-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0014?;manual-eq-0014.pdf;1;DEMO-BAR;no;pendiente
+EQ-0014-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0014?;manual-eq-0014.pdf;2;vibración irregular;no;pendiente
+EQ-0014-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0014?;manual-eq-0014.pdf;2;HIST-0014;no;pendiente
+EQ-0014-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0014 y qué incidencia histórica consta?;manual-eq-0014.pdf;1,2;"DEMO-BAR; vibración irregular";no;pendiente
+EQ-0014-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0014?;;;No documentada;si;pendiente
+EQ-0015-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0015?;manual-eq-0015.pdf;1;DEMO-MAD;no;pendiente
+EQ-0015-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0015?;manual-eq-0015.pdf;2;lectura inconsistente;no;pendiente
+EQ-0015-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0015?;manual-eq-0015.pdf;2;HIST-0015;no;pendiente
+EQ-0015-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0015 y qué incidencia histórica consta?;manual-eq-0015.pdf;1,2;"DEMO-MAD; lectura inconsistente";no;pendiente
+EQ-0015-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0015?;;;No documentada;si;pendiente
+EQ-0016-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0016?;manual-eq-0016.pdf;1;DEMO-BAR;no;pendiente
+EQ-0016-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0016?;manual-eq-0016.pdf;2;ruido intermitente;no;pendiente
+EQ-0016-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0016?;manual-eq-0016.pdf;2;HIST-0016;no;pendiente
+EQ-0016-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0016 y qué incidencia histórica consta?;manual-eq-0016.pdf;1,2;"DEMO-BAR; ruido intermitente";no;pendiente
+EQ-0016-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0016?;;;No documentada;si;pendiente
+EQ-0017-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0017?;manual-eq-0017.pdf;1;DEMO-MAD;no;pendiente
+EQ-0017-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0017?;manual-eq-0017.pdf;2;vibración irregular;no;pendiente
+EQ-0017-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0017?;manual-eq-0017.pdf;2;HIST-0017;no;pendiente
+EQ-0017-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0017 y qué incidencia histórica consta?;manual-eq-0017.pdf;1,2;"DEMO-MAD; vibración irregular";no;pendiente
+EQ-0017-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0017?;;;No documentada;si;pendiente
+EQ-0018-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0018?;manual-eq-0018.pdf;1;DEMO-BAR;no;pendiente
+EQ-0018-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0018?;manual-eq-0018.pdf;2;lectura inconsistente;no;pendiente
+EQ-0018-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0018?;manual-eq-0018.pdf;2;HIST-0018;no;pendiente
+EQ-0018-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0018 y qué incidencia histórica consta?;manual-eq-0018.pdf;1,2;"DEMO-BAR; lectura inconsistente";no;pendiente
+EQ-0018-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0018?;;;No documentada;si;pendiente
+EQ-0019-identificacion;Demo Industrial Norte;DEMO-MAD;¿En qué planta está el activo EQ-0019?;manual-eq-0019.pdf;1;DEMO-MAD;no;pendiente
+EQ-0019-incidencia;Demo Industrial Norte;DEMO-MAD;¿Qué incidencia histórica se registró para EQ-0019?;manual-eq-0019.pdf;2;ruido intermitente;no;pendiente
+EQ-0019-referencia;Demo Industrial Norte;DEMO-MAD;¿Cuál es la referencia histórica del equipo EQ-0019?;manual-eq-0019.pdf;2;HIST-0019;no;pendiente
+EQ-0019-varias_paginas;Demo Industrial Norte;DEMO-MAD;¿En qué planta está EQ-0019 y qué incidencia histórica consta?;manual-eq-0019.pdf;1,2;"DEMO-MAD; ruido intermitente";no;pendiente
+EQ-0019-sin_evidencia;Demo Industrial Norte;DEMO-MAD;¿Qué presión exacta de reparación se indica para EQ-0019?;;;No documentada;si;pendiente
+EQ-0020-identificacion;Demo Industrial Sur;DEMO-BAR;¿En qué planta está el activo EQ-0020?;manual-eq-0020.pdf;1;DEMO-BAR;no;pendiente
+EQ-0020-incidencia;Demo Industrial Sur;DEMO-BAR;¿Qué incidencia histórica se registró para EQ-0020?;manual-eq-0020.pdf;2;vibración irregular;no;pendiente
+EQ-0020-referencia;Demo Industrial Sur;DEMO-BAR;¿Cuál es la referencia histórica del equipo EQ-0020?;manual-eq-0020.pdf;2;HIST-0020;no;pendiente
+EQ-0020-varias_paginas;Demo Industrial Sur;DEMO-BAR;¿En qué planta está EQ-0020 y qué incidencia histórica consta?;manual-eq-0020.pdf;1,2;"DEMO-BAR; vibración irregular";no;pendiente
+EQ-0020-sin_evidencia;Demo Industrial Sur;DEMO-BAR;¿Qué presión exacta de reparación se indica para EQ-0020?;;;No documentada;si;pendiente

@@ -1,0 +1,71 @@
+%PDF-1.4
+%âãÏÓ
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 3 /Kids [4 0 R 6 0 R 8 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 5 0 R >>
+endobj
+5 0 obj
+<< /Length 338 >>
+stream
+BT /F1 12 Tf 50 750 Td 18 TL
+(MANUAL FICTICIO EQ-0007 - Página 1) Tj T*
+(Documento sintético para pruebas, no válido para operar equipos.) Tj T*
+(Activo: EQ-0007. Planta: DEMO-MAD.) Tj T*
+(Identificación: equipo ficticio de demostración.) Tj T*
+(Este documento no contiene parámetros de operación ni instrucciones de reparación.) Tj T*
+ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 7 0 R >>
+endobj
+7 0 obj
+<< /Length 246 >>
+stream
+BT /F1 12 Tf 50 750 Td 18 TL
+(HISTORIAL EQ-0007 - Página 2) Tj T*
+(Incidencia registrada: ruido intermitente.) Tj T*
+(Referencia histórica ficticia: HIST-0007.) Tj T*
+(El registro se conserva únicamente para una demostración documental.) Tj T*
+ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 3 0 R >> >> /Contents 9 0 R >>
+endobj
+9 0 obj
+<< /Length 286 >>
+stream
+BT /F1 12 Tf 50 750 Td 18 TL
+(PLAN DOCUMENTAL EQ-0007 - Página 3) Tj T*
+(Revisión documental: comprobar que el historial esté completo.) Tj T*
+(Responsable ficticio del registro: Equipo-0007.) Tj T*
+(No se documentan valores de presión, temperatura ni órdenes de intervención.) Tj T*
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000133 00000 n 
+0000000230 00000 n 
+0000000356 00000 n 
+0000000745 00000 n 
+0000000871 00000 n 
+0000001168 00000 n 
+0000001294 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+1631
+%%EOF
