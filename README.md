@@ -4,6 +4,16 @@
 
 PlantOps permite consultar documentación técnica sintética —manuales, procedimientos e incidencias históricas— mediante lenguaje natural. El modelo de chat y el modelo de embeddings se ejecutan localmente con Ollama. La recuperación documental y los datos se alojan en PostgreSQL + pgvector.
 
+## Capturas de la demo
+
+El panel de documentos muestra el manual ficticio de la bomba B-104 después de indexarlo.
+
+![Pantalla de consulta y manual B-104 indexado en el panel de documentos](docs/capturas/plantops-biblioteca.jpg)
+
+En una consulta sobre las incidencias de la bomba, Ollama responde con referencias al manual. La interfaz muestra el documento y la página de cada fragmento recuperado.
+
+![Consulta sobre la bomba B-104 con respuesta y tres fuentes recuperadas](docs/capturas/plantops-consulta-fuentes.jpg)
+
 ## Objetivo del MVP
 
 Un usuario autorizado selecciona una planta, formula una pregunta y recibe una respuesta basada únicamente en fragmentos recuperados, con referencias a documento y página. Cuando no existe evidencia suficiente, el asistente debe abstenerse.
