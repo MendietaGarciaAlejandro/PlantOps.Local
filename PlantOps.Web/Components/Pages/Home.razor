@@ -1,220 +1,174 @@
-﻿@page "/"
+@page "/"
 @rendermode InteractiveServer
 @inject IHttpClientFactory ClienteHttp
 @using System.Net.Http.Json
 
-<PageTitle>PlantOps Local</PageTitle>
+<PageTitle>Consulta documental | PlantOps Local</PageTitle>
 
-<h1>PlantOps Local</h1>
-<p>Consulta privada de documentación técnica industrial.</p>
+<div class="cabecera-pagina">
+    <div>
+        <p class="sobre-titulo">CONOCIMIENTO DE MANTENIMIENTO</p>
+        <h1>Consulta documental</h1>
+        <p class="descripcion-pagina">Encuentra información en los documentos de mantenimiento indexados.</p>
+    </div>
+</div>
 
-<section class="mb-4">
-    <h2>Cargar documento</h2>
-    <InputFile OnChange="CargarArchivo" accept=".pdf,application/pdf" />
-    @if (!string.IsNullOrWhiteSpace(MensajeCarga))
-    {
-        <p class="mt-2">@MensajeCarga</p>
-    }
-</section>
+<div class="rejilla-trabajo">
+    <div class="columna-consulta">
+        <section id="consulta" class="panel panel-consulta" aria-labelledby="titulo-consulta">
+            <div class="panel-cabecera">
+                <div><p class="numero-seccion">01 / CONSULTA</p><h2 id="titulo-consulta">¿Qué necesitas consultar?</h2></div>
+            </div>
+            <p class="texto-secundario">Escribe una pregunta concreta e incluye el código del equipo si lo conoces.</p>
+            <label for="pregunta" class="etiqueta-campo">Pregunta</label>
+            <textarea id="pregunta" class="campo-pregunta" rows="4" @bind="Pregunta" @bind:event="oninput" maxlength="2000"
+                      placeholder="Ej. ¿Qué incidencias se han registrado en la bomba B-104?"></textarea>
+            <div class="acciones-consulta">
+                <span>La respuesta incluirá las fuentes disponibles.</span>
+                <button class="boton-principal" disabled="@(Consultando || string.IsNullOrWhiteSpace(Pregunta))" @onclick="Consultar">
+                    @(Consultando ? "Consultando…" : "Consultar documentación") <span aria-hidden="true">→</span>
+                </button>
+            </div>
+        </section>
 
-<section class="mb-4">
-    <h2>Documentos y versiones</h2>
-    @if (Documentos is null)
-    {
-        <p>Cargando...</p>
-    }
-    else if (Documentos.Count == 0)
-    {
-        <p>No hay documentos indexados.</p>
-    }
-    else
-    {
-        <ul>
-            @foreach (var documento in Documentos)
+        <section class="panel panel-resultado" aria-labelledby="titulo-resultado" aria-live="polite">
+            <div class="panel-cabecera linea-inferior">
+                <div><p class="numero-seccion">02 / RESULTADO</p><h2 id="titulo-resultado">Respuesta y fuentes</h2></div>
+                @if (EvidenciaInsuficiente == true) { <span class="distintivo advertencia">Evidencia insuficiente</span> }
+            </div>
+            @if (Consultando)
             {
-                <li>
-                    <strong>@documento.NombreArchivo</strong> —
-                    v@documento.NumeroVersion · @documento.Estado
-                    @if (documento.EsVersionActual)
-                    {
-                        <span>(vigente)</span>
-                    }
-                    @if (!string.IsNullOrWhiteSpace(documento.MotivoFallo))
-                    {
-                        <span>: @documento.MotivoFallo</span>
-                    }
-                </li>
+                <div class="estado-vacio"><span class="estado-icono" aria-hidden="true">···</span><strong>Consultando la documentación</strong><p>La respuesta puede tardar unos momentos.</p></div>
             }
-        </ul>
-    }
-</section>
-
-<section>
-    <h2>Consultar conocimiento</h2>
-    <label for="pregunta" class="form-label">Pregunta</label>
-    <textarea id="pregunta"
-              class="form-control mb-2"
-              rows="3"
-              @bind="Pregunta"
-              maxlength="2000"></textarea>
-    <button class="btn btn-primary"
-            disabled="@Consultando"
-            @onclick="Consultar">
-        @if (Consultando)
-        {
-            <span>Consultando...</span>
-        }
-        else
-        {
-            <span>Consultar</span>
-        }
-    </button>
-
-    @if (!string.IsNullOrWhiteSpace(Respuesta))
-    {
-        <article class="mt-3">
-            <h3>Respuesta</h3>
-            <p>@Respuesta</p>
-
-            @if (Metricas is not null)
+            else if (!string.IsNullOrWhiteSpace(ErrorConsulta))
             {
-                <p class="text-muted">
-                    Embedding: @Metricas.TiempoEmbeddingMs.ToString("F0") ms ·
-                    recuperación: @Metricas.TiempoRecuperacionMs.ToString("F0") ms ·
-                    inferencia: @(Metricas.TiempoInferenciaMs?.ToString("F0") ?? "no ejecutada") ms ·
-                    total: @Metricas.TiempoTotalMs.ToString("F0") ms
-                </p>
+                <div class="mensaje-error" role="alert">@ErrorConsulta</div>
             }
-
-            @if (Fuentes.Count > 0)
+            else if (string.IsNullOrWhiteSpace(Respuesta))
             {
-                <h4>Fuentes</h4>
-                <ul>
-                    @foreach (var fuente in Fuentes)
+                <div class="estado-vacio"><span class="estado-icono" aria-hidden="true">▤</span><strong>Tu consulta aparecerá aquí</strong><p>Formula una pregunta para consultar los documentos disponibles.</p></div>
+            }
+            else
+            {
+                <div class="respuesta-texto">@Respuesta</div>
+                @if (Fuentes.Count > 0)
+                {
+                    <div class="fuentes"><h3>Fuentes recuperadas <span>@Fuentes.Count</span></h3>
+                        @foreach (var fuente in Fuentes)
+                        {
+                            <div class="fuente"><span class="fuente-id">@fuente.FuenteId</span><span class="fuente-titulo">@fuente.Titulo</span><span class="fuente-pagina">Página @fuente.NumeroPagina</span></div>
+                        }
+                    </div>
+                }
+                @if (Metricas is not null)
+                {
+                    <details class="metricas"><summary>Detalle de tiempos</summary><p>Embedding: @Metricas.TiempoEmbeddingMs.ToString("F0") ms · recuperación: @Metricas.TiempoRecuperacionMs.ToString("F0") ms · inferencia: @(Metricas.TiempoInferenciaMs?.ToString("F0") ?? "no ejecutada") ms · total: @Metricas.TiempoTotalMs.ToString("F0") ms</p></details>
+                }
+            }
+        </section>
+        <p class="nota-uso">Consulta de apoyo documental. Verifica las fuentes y sigue los procedimientos de tu organización.</p>
+    </div>
+
+    <aside id="documentos" class="columna-documentos" aria-labelledby="titulo-documentos">
+        <section class="panel panel-documentos">
+            <div class="panel-cabecera linea-inferior"><div><p class="numero-seccion">BASE DOCUMENTAL</p><h2 id="titulo-documentos">Documentos</h2></div>
+                @if (Documentos is not null) { <span class="contador">@Documentos.Count</span> }
+            </div>
+            <p class="texto-secundario">Archivos y versiones disponibles en el contexto de demostración.</p>
+            <div class="carga-documento">
+                <label for="archivo-pdf" class="etiqueta-campo">Añadir documento</label>
+                <InputFile id="archivo-pdf" class="selector-archivo" OnChange="CargarArchivo" accept=".pdf,application/pdf" disabled="@Cargando" />
+                <small>PDF · máximo 20 MB</small>
+                @if (!string.IsNullOrWhiteSpace(MensajeCarga)) { <p class="mensaje-carga" role="status">@MensajeCarga</p> }
+            </div>
+            <div class="lista-cabecera"><h3>Archivos</h3><button class="boton-texto" @onclick="RefrescarDocumentos">Actualizar</button></div>
+            @if (!string.IsNullOrWhiteSpace(ErrorDocumentos)) { <div class="mensaje-error" role="alert">@ErrorDocumentos</div> }
+            else if (Documentos is null) { <p class="lista-vacia">Cargando documentos…</p> }
+            else if (Documentos.Count == 0) { <p class="lista-vacia">Todavía no hay documentos. Añade un PDF para comenzar.</p> }
+            else
+            {
+                <ul class="lista-documentos">
+                    @foreach (var documento in Documentos)
                     {
-                        <li>
-                            @fuente.FuenteId — @fuente.Titulo, página @fuente.NumeroPagina
-                        </li>
+                        <li><div class="documento-icono" aria-hidden="true">PDF</div><div class="documento-detalle"><strong title="@documento.NombreArchivo">@documento.NombreArchivo</strong><span>Versión @documento.NumeroVersion · @documento.Estado @if (documento.EsVersionActual) { <text>· Vigente</text> }</span>@if (!string.IsNullOrWhiteSpace(documento.MotivoFallo)) { <span class="texto-error">@documento.MotivoFallo</span> }</div></li>
                     }
                 </ul>
             }
-        </article>
-    }
-</section>
+        </section>
+    </aside>
+</div>
 
 @code {
     private HttpClient ClienteApi => ClienteHttp.CreateClient("PlantOpsApi");
-
     private List<DocumentoVista>? Documentos;
     private string Pregunta = string.Empty;
-    private string? Respuesta;
-    private string? MensajeCarga;
+    private string? Respuesta, MensajeCarga, ErrorConsulta, ErrorDocumentos;
+    private bool? EvidenciaInsuficiente;
     private MetricasVista? Metricas;
-    private bool Consultando;
+    private bool Consultando, Cargando;
     private readonly List<FuenteVista> Fuentes = new();
 
-    protected override async Task OnInitializedAsync()
-    {
-        await RefrescarDocumentos();
-    }
+    protected override Task OnInitializedAsync() => RefrescarDocumentos();
 
     private async Task CargarArchivo(InputFileChangeEventArgs evento)
     {
-        MensajeCarga = "Indexando documento...";
         var archivo = evento.File;
-
-        if (archivo.Size > 20 * 1024 * 1024)
+        if (archivo.Size > 20 * 1024 * 1024) { MensajeCarga = "El PDF supera el tamaño máximo de 20 MB."; return; }
+        Cargando = true;
+        MensajeCarga = "Indexando documento…";
+        try
         {
-            MensajeCarga = "El PDF supera el tamaño máximo.";
-            return;
+            await using var archivoAbierto = archivo.OpenReadStream(20 * 1024 * 1024);
+            using var contenido = new MultipartFormDataContent();
+            using var parte = new StreamContent(archivoAbierto);
+            parte.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
+            contenido.Add(parte, "archivo", archivo.Name);
+            using var respuesta = await ClienteApi.PostAsync("/api/documentos", contenido);
+            MensajeCarga = respuesta.IsSuccessStatusCode ? "Documento indexado correctamente." : await LeerError(respuesta);
+            await RefrescarDocumentos();
         }
-
-        await using var archivoAbierto = archivo.OpenReadStream(20 * 1024 * 1024);
-        using var contenido = new MultipartFormDataContent();
-        using var parte = new StreamContent(archivoAbierto);
-        parte.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("application/pdf");
-        contenido.Add(parte, "archivo", archivo.Name);
-
-        var respuesta = await ClienteApi.PostAsync("/api/documentos", contenido);
-        MensajeCarga = respuesta.IsSuccessStatusCode
-            ? "Documento indexado."
-            : await respuesta.Content.ReadAsStringAsync();
-
-        await RefrescarDocumentos();
+        catch (HttpRequestException) { MensajeCarga = "No se puede conectar con la API. Comprueba que está en ejecución."; }
+        catch (OperationCanceledException) { MensajeCarga = "La carga ha agotado el tiempo de espera. Comprueba el estado del documento."; }
+        finally { Cargando = false; }
     }
 
     private async Task Consultar()
     {
-        if (string.IsNullOrWhiteSpace(Pregunta))
-        {
-            return;
-        }
-
-        Consultando = true;
-        Respuesta = null;
-        Metricas = null;
-        Fuentes.Clear();
-
+        if (string.IsNullOrWhiteSpace(Pregunta)) return;
+        Consultando = true; Respuesta = null; ErrorConsulta = null; Metricas = null; EvidenciaInsuficiente = null; Fuentes.Clear();
         try
         {
-            var respuesta = await ClienteApi.PostAsJsonAsync(
-                "/api/preguntas",
-                new SolicitudPreguntaVista(Pregunta));
-
-            if (!respuesta.IsSuccessStatusCode)
-            {
-                Respuesta = await respuesta.Content.ReadAsStringAsync();
-                return;
-            }
-
+            using var respuesta = await ClienteApi.PostAsJsonAsync("/api/preguntas", new SolicitudPreguntaVista(Pregunta));
+            if (!respuesta.IsSuccessStatusCode) { ErrorConsulta = await LeerError(respuesta); return; }
             var resultado = await respuesta.Content.ReadFromJsonAsync<ResultadoPreguntaVista>();
-            if (resultado is not null)
-            {
-                Respuesta = resultado.Respuesta;
-                Metricas = resultado.Metricas;
-                Fuentes.AddRange(resultado.Fuentes);
-            }
+            if (resultado is null) { ErrorConsulta = "La API no ha devuelto un resultado válido."; return; }
+            Respuesta = resultado.Respuesta; Metricas = resultado.Metricas; EvidenciaInsuficiente = resultado.EvidenciaInsuficiente;
+            Fuentes.AddRange(resultado.Fuentes);
         }
-        finally
-        {
-            Consultando = false;
-        }
+        catch (HttpRequestException) { ErrorConsulta = "No se puede conectar con la API. Comprueba que está en ejecución."; }
+        catch (OperationCanceledException) { ErrorConsulta = "La consulta ha agotado el tiempo de espera. Vuelve a intentarlo."; }
+        finally { Consultando = false; }
     }
 
     private async Task RefrescarDocumentos()
     {
-        Documentos = await ClienteApi.GetFromJsonAsync<List<DocumentoVista>>("/api/documentos")
-            ?? new List<DocumentoVista>();
+        ErrorDocumentos = null;
+        try { Documentos = await ClienteApi.GetFromJsonAsync<List<DocumentoVista>>("/api/documentos") ?? []; }
+        catch (HttpRequestException) { Documentos = null; ErrorDocumentos = "No se pueden cargar los documentos. Comprueba la conexión con la API."; }
+        catch (OperationCanceledException) { Documentos = null; ErrorDocumentos = "La consulta de documentos ha agotado el tiempo de espera."; }
     }
 
-    private sealed record DocumentoVista(
-        Guid Id,
-        string Titulo,
-        string NombreArchivo,
-        int NumeroVersion,
-        bool EsVersionActual,
-        string Estado,
-        string? MotivoFallo,
-        DateTimeOffset FechaCreacion);
+    private static async Task<string> LeerError(HttpResponseMessage respuesta)
+    {
+        try { return (await respuesta.Content.ReadFromJsonAsync<ErrorVista>())?.Error ?? "No se ha podido completar la operación."; }
+        catch (System.Text.Json.JsonException) { return "No se ha podido completar la operación."; }
+        catch (NotSupportedException) { return "No se ha podido completar la operación."; }
+    }
 
+    private sealed record ErrorVista(string? Error);
+    private sealed record DocumentoVista(Guid Id, string Titulo, string NombreArchivo, int NumeroVersion, bool EsVersionActual, string Estado, string? MotivoFallo, DateTimeOffset FechaCreacion);
     private sealed record SolicitudPreguntaVista(string Pregunta);
-
-    private sealed record ResultadoPreguntaVista(
-        string Respuesta,
-        bool EvidenciaInsuficiente,
-        List<FuenteVista> Fuentes,
-        MetricasVista Metricas);
-
-    private sealed record MetricasVista(
-        double TiempoEmbeddingMs,
-        double TiempoRecuperacionMs,
-        double? TiempoInferenciaMs,
-        double TiempoTotalMs);
-
-    private sealed record FuenteVista(
-        string FuenteId,
-        Guid DocumentoId,
-        string Titulo,
-        int NumeroPagina,
-        Guid FragmentoId);
+    private sealed record ResultadoPreguntaVista(string Respuesta, bool EvidenciaInsuficiente, List<FuenteVista> Fuentes, MetricasVista Metricas);
+    private sealed record MetricasVista(double TiempoEmbeddingMs, double TiempoRecuperacionMs, double? TiempoInferenciaMs, double TiempoTotalMs);
+    private sealed record FuenteVista(string FuenteId, Guid DocumentoId, string Titulo, int NumeroPagina, Guid FragmentoId);
 }

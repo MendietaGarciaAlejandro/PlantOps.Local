@@ -1,23 +1,20 @@
-﻿@inherits LayoutComponentBase
+@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
+<div class="aplicacion">
+    <aside class="barra-lateral" aria-label="Navegación principal">
         <NavMenu />
-    </div>
-
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
-
-        <article class="content px-4">
-            @Body
-        </article>
+    </aside>
+    <main class="area-principal">
+        <header class="barra-superior">
+            <span>Espacio de trabajo <span class="separador">/</span> Consulta documental</span>
+            <span class="etiqueta-entorno"><span class="punto"></span> Entorno de demostración</span>
+        </header>
+        <div class="contenido-principal">@Body</div>
     </main>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+    Se ha producido un error en la aplicación.
+    <a href="." class="reload">Recargar</a>
+    <span class="dismiss">×</span>
 </div>
